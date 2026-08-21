@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: #f7fafc;
+    --foreground: #0b1220;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    color: var(--foreground);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.08), transparent 28rem),
+      radial-gradient(circle at 86% 12%, rgba(16, 185, 129, 0.08), transparent 24rem),
+      radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.04), transparent 32rem),
+      linear-gradient(180deg, #f8fbff 0%, #eef5f8 45%, #f9fafb 100%);
+    font-family: var(--font-geist-sans), Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+  }
+
+  ::selection {
+    background-color: rgba(37, 99, 235, 0.15);
+    color: #1e40af;
+  }
+
+  /* Smooth scroll for the whole page */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+}
+
+@layer components {
+  .glass {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    box-shadow: 0 20px 70px rgba(15, 23, 42, 0.10);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .dark .glass {
+    background: rgba(15, 23, 42, 0.78);
+    border-color: rgba(148, 163, 184, 0.18);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: all 0.2s ease;
+  }
+
+  .glass-card:hover {
+    box-shadow: 0 10px 40px rgba(15, 23, 42, 0.10);
+    border-color: rgba(148, 163, 184, 0.4);
+  }
+
+  .map-grid {
+    background-image:
+      linear-gradient(rgba(37, 99, 235, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37, 99, 235, 0.16) 1px, transparent 1px);
+    background-size: 34px 34px;
+  }
+
+  /* Form input base styles */
+  .input-base {
+    @apply min-h-11 w-full rounded-[8px] border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition-all duration-200;
+  }
+
+  .input-base:focus {
+    @apply border-emerald-500 ring-4 ring-emerald-100;
+  }
+
+  .input-base::placeholder {
+    @apply text-slate-400;
+  }
+
+  .input-base:disabled {
+    @apply bg-slate-50 text-slate-500 cursor-not-allowed;
+  }
+
+  /* Button base styles */
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-4 font-bold text-white transition-all duration-200;
+  }
+
+  .btn-primary:disabled {
+    @apply opacity-60 cursor-not-allowed;
+  }
+
+  /* Skeleton loader */
+  .skeleton {
+    @apply relative overflow-hidden rounded-[8px] bg-slate-200;
+  }
+
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 2s linear infinite;
+  }
+
+  /* Badge base */
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold;
+  }
+
+  /* Notification dot */
+  .notification-dot {
+    @apply absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white;
+  }
+
+  /* Focus ring utility */
+  .focus-ring {
+    @apply outline-none ring-2 ring-transparent focus-visible:ring-emerald-500 focus-visible:ring-offset-2;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent;
+  }
+}
+
+@layer utilities {
+  .animate-delay-100 { animation-delay: 0.1s; }
+  .animate-delay-200 { animation-delay: 0.2s; }
+  .animate-delay-300 { animation-delay: 0.3s; }
+  .animate-delay-400 { animation-delay: 0.4s; }
+  .animate-delay-500 { animation-delay: 0.5s; }
+}
+
+/* Recharts tooltip customization */
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08) !important;
+}

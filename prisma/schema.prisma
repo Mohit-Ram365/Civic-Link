@@ -1,0 +1,253 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CITIZEN
+  MUNICIPALITY
+  GOVERNMENT
+  WORKER
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  AI_ANALYZED
+  ASSIGNED
+  IN_PROGRESS
+  REPAIR_SUBMITTED
+  VERIFIED
+  REJECTED
+  CLOSED
+}
+
+enum PriorityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model User {
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  password       String
+  role           Role
+  phone          String?
+  profilePhoto   String?
+  rewardPoints   Int             @default(0)
+  municipalityId String?
+  municipality   Municipality?   @relation(fields: [municipalityId], references: [id])
+  anonymousId    AnonymousIdentity?
+  complaints     Complaint[]     @relation("CitizenComplaints")
+  worker         Worker?
+  notifications  Notification[]
+  feedback       Feedback[]
+  rewardHistory  RewardHistory[]
+  createdAt      DateTime        @default(now())
+}
+
+model AnonymousIdentity {
+  id              String       @id @default(cuid())
+  uid             String       @unique
+  userId          String       @unique
+  user            User         @relation(fields: [userId], references: [id])
+  complaints      Complaint[]
+  createdAt       DateTime     @default(now())
+}
+
+model RewardHistory {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  complaintId String?
+  complaint   Complaint? @relation(fields: [complaintId], references: [id])
+  points      Int
+  reason      String
+  createdAt   DateTime @default(now())
+}
+
+model State {
+  id     String @id @default(cuid())
+  name   String
+  cities City[]
+}
+
+model City {
+  id             String         @id @default(cuid())
+  name           String
+  stateId        String
+  state          State          @relation(fields: [stateId], references: [id])
+  municipalities Municipality[]
+}
+
+model Municipality {
+  id                  String       @id @default(cuid())
+  name                String
+  cityId              String
+  city                City         @relation(fields: [cityId], references: [id])
+  healthScore         Int          @default(82)
+  users               User[]
+  departments         Department[]
+  workers             Worker[]
+  complaints          Complaint[]
+  tenders             Tender[]
+}
+
+model Department {
+  id             String       @id @default(cuid())
+  name           String
+  slaHours       Int          @default(48)
+  municipalityId String
+  municipality   Municipality @relation(fields: [municipalityId], references: [id])
+  workers        Worker[]
+  complaints     Complaint[]
+}
+
+model Worker {
+  id              String       @id @default(cuid())
+  userId          String       @unique
+  user            User         @relation(fields: [userId], references: [id])
+  departmentId    String
+  department      Department   @relation(fields: [departmentId], references: [id])
+  municipalityId  String
+  municipality    Municipality @relation(fields: [municipalityId], references: [id])
+  latitude        Float
+  longitude       Float
+  available       Boolean      @default(true)
+  workload        Int          @default(0)
+  performance     Int          @default(86)
+  tasks           Task[]
+  bids            Bid[]
+  projectsDone    Int          @default(0)
+  projectsCurrent Int          @default(0)
+  projectsTotal   Int          @default(0)
+  totalEarnings   Int          @default(0)
+  bio             String?
+  skills          String?
+}
+
+model Complaint {
+  id                    String          @id @default(cuid())
+  title                 String
+  description           String?
+  imageUrl              String?
+  beforeImageUrl        String?
+  afterImageUrl         String?
+  latitude              Float
+  longitude             Float
+  address               String
+  ward                  String
+  issueType             String
+  status                ComplaintStatus @default(SUBMITTED)
+  priorityLevel         PriorityLevel   @default(MEDIUM)
+  priorityScore         Int             @default(50)
+  reportCount           Int             @default(1)
+  duplicateGroupId      String?
+  confidence            Int             @default(70)
+  estimatedCost         Int             @default(5000)
+  estimatedRepairHours  Int             @default(48)
+  aiReasoning           String
+  sensitiveLocation     Boolean         @default(false)
+  publicSafetyRisk      Int             @default(5)
+  officerOverride       Int             @default(0)
+  citizenId             String
+  citizen               User            @relation("CitizenComplaints", fields: [citizenId], references: [id])
+  anonymousId           String?
+  anonymous             AnonymousIdentity? @relation(fields: [anonymousId], references: [id])
+  departmentId          String?
+  department            Department?     @relation(fields: [departmentId], references: [id])
+  municipalityId        String
+  municipality          Municipality    @relation(fields: [municipalityId], references: [id])
+  aiReport              AIReport?
+  task                  Task?
+  tender                Tender?
+  notifications         Notification[]
+  feedback              Feedback?
+  rewardHistory         RewardHistory[]
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+}
+
+model AIReport {
+  id             String    @id @default(cuid())
+  complaintId    String    @unique
+  complaint      Complaint @relation(fields: [complaintId], references: [id])
+  rawJson        String
+  model          String
+  verification   String?
+  recommendation String
+  createdAt      DateTime  @default(now())
+}
+
+model Task {
+  id             String          @id @default(cuid())
+  complaintId    String          @unique
+  complaint      Complaint       @relation(fields: [complaintId], references: [id])
+  workerId       String
+  worker         Worker          @relation(fields: [workerId], references: [id])
+  status         ComplaintStatus @default(ASSIGNED)
+  notes          String?
+  completedAt    DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Tender {
+  id             String     @id @default(cuid())
+  complaintId    String     @unique
+  complaint      Complaint  @relation(fields: [complaintId], references: [id])
+  municipalityId String
+  municipality   Municipality @relation(fields: [municipalityId], references: [id])
+  status         String     @default("OPEN") // OPEN, ASSIGNED, CLOSED
+  assignedBidId  String?   @unique
+  assignedBid    Bid?       @relation("AssignedBid", fields: [assignedBidId], references: [id])
+  bids           Bid[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model Bid {
+  id             String     @id @default(cuid())
+  tenderId       String
+  tender         Tender     @relation(fields: [tenderId], references: [id])
+  workerId       String
+  worker         Worker     @relation(fields: [workerId], references: [id])
+  materialCost   Int
+  workerCost     Int
+  totalCost      Int
+  totalTiming    Int        // in hours
+  notes          String?
+  status         String     @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  assignedTender Tender?    @relation("AssignedBid")
+  createdAt      DateTime   @default(now())
+}
+
+model Notification {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  complaintId String?
+  complaint   Complaint? @relation(fields: [complaintId], references: [id])
+  title       String
+  message     String
+  type        String
+  read        Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+}
+
+model Feedback {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  complaintId String    @unique
+  complaint   Complaint @relation(fields: [complaintId], references: [id])
+  rating      Int
+  comment     String?
+  createdAt   DateTime  @default(now())
+}

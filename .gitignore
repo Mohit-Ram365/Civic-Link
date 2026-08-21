@@ -1,0 +1,13 @@
+node_modules
+.next
+urbanpulse.db
+prisma/dev.db*
+public/uploads/*
+!.gitkeep
+.env
+.env.local
+*.tsbuildinfo
+
+RUN.txt
+Technologies.txt
+workflow.txt
