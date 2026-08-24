@@ -1,4 +1,4 @@
-# UrbanPulse AI
+# Civic Link
 
 AI Powered Urban Intelligence & Civic Infrastructure Management Platform.
 
